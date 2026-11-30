@@ -66,3 +66,28 @@ export const login = async (req, res) => {
     token,
   });
 };
+
+export const protect = async (req, res, next) => {
+  console.log(req.headers.authorization);
+  const authHeader = req.headers.authorization;
+
+  if (!authHeader || !authHeader.startsWith("Bearer")) {
+    return res.status(401).json({
+      status: "Failure",
+      message: "Unauthorized to access this resource",
+    });
+  }
+  try {
+    const decoded = jwt.verify(
+      authHeader.split(" ")[1],
+      process.env.JWT_SECRET,
+    );
+    req.user = decoded;
+    next();
+  } catch (error) {
+    res.status(401).json({
+      status: "Success",
+      message: "Token invalid or expired",
+    });
+  }
+};
