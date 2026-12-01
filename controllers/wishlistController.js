@@ -51,8 +51,11 @@ export const addVideoGameToWishlist = async (req, res) => {
       );
     }
 
+    //TODO - Add data to meet Game Schema's requirements
     const game = await Game.create({
       name: name,
+      summary: req.body.summary,
+      overallRating: req.body.overallRating,
       currentPrice: currentPrice,
     });
 

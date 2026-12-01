@@ -1,6 +1,7 @@
 import axios from "axios";
 import slugify from "slugify";
 import { Game } from "../models/gameModel.js";
+import { generalGameQuery } from "../utils/gameQueries.js";
 
 const tokenStorage = {
   token: null,
@@ -20,10 +21,6 @@ const getAuthToken = async () => {
   }
 };
 
-const handleDealResponse = (body) => {
-  console.log("Placeholder");
-};
-
 const capitalizeGameName = (videoGameName) => {
   return videoGameName[0].toUpperCase() + videoGameName.slice(1);
 };
@@ -34,7 +31,7 @@ export const getVideoGamesByName = async (req, res) => {
     if (tokenStorage.token === null) {
       tokenStorage.token = await getAuthToken();
     }
-    const data = `fields name,id,cover.image_id; search "${videoGameName}"; limit 20;`;
+    const data = generalGameQuery;
     const config = {
       method: "post",
       maxBodyLength: Infinity,
