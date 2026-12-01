@@ -68,7 +68,6 @@ export const login = async (req, res) => {
 };
 
 export const protect = async (req, res, next) => {
-  console.log(req.headers.authorization);
   const authHeader = req.headers.authorization;
 
   if (!authHeader || !authHeader.startsWith("Bearer")) {

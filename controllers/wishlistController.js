@@ -1,5 +1,7 @@
 import { User } from "../models/userModel.js";
 import { Game } from "../models/gameModel.js";
+import slugify from "slugify";
+import axios from "axios";
 
 const getFormattedVideoGameName = (videoGameName) => {
   if (videoGameName.includes(":")) {
@@ -29,7 +31,7 @@ export const getWishList = async (req, res) => {
 };
 
 export const addVideoGameToWishlist = async (req, res) => {
-  const videoGameName = getFormattedVideoGameName(req.body.videoGameName);
+  const videoGameName = getFormattedVideoGameName(req.body.name);
   try {
     const config = {
       method: "get",
@@ -39,31 +41,25 @@ export const addVideoGameToWishlist = async (req, res) => {
     const response = await axios.request(config);
 
     //TODO: Add better logic dealing with null titles
-    let name = "";
-    let currentPrice = "";
-
-    if (response.data.data[videoGameName] === null) {
-      throw new Error("No deals for this title. Add to wishlist? ");
-    } else {
-      name = response.data.data[videoGameName].title;
-      currentPrice = parseFloat(
-        response.data.data[videoGameName].prices.currentRetail.toFixed(2),
-      );
+    let currentPrice = response.data.data[videoGameName]?.prices.currentRetail;
+    if (currentPrice === undefined) {
+      currentPrice = 0.0;
     }
 
     //TODO - Add data to meet Game Schema's requirements
     const game = await Game.create({
-      name: name,
-      summary: req.body.summary,
+      userID: req.user.id,
+      name: req.body.name,
+      storyline: req.body.summary,
       overallRating: req.body.overallRating,
       currentPrice: currentPrice,
     });
 
     res.status(200).json({
+      status: "Success",
       data: game,
     });
   } catch (error) {
-    console.log(error);
     res.status(500).json({
       message: "Internal Server Error",
       error: error.message,

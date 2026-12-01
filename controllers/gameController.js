@@ -31,7 +31,7 @@ export const getVideoGamesByName = async (req, res) => {
     if (tokenStorage.token === null) {
       tokenStorage.token = await getAuthToken();
     }
-    const data = generalGameQuery;
+    const data = generalGameQuery(videoGameName);
     const config = {
       method: "post",
       maxBodyLength: Infinity,

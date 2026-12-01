@@ -7,7 +7,7 @@ const gamesSchema = new mongoose.Schema({
     required: true,
     unique: true,
   },
-  summary: {
+  storyline: {
     type: String,
     required: true,
     unique: false,
@@ -18,11 +18,10 @@ const gamesSchema = new mongoose.Schema({
   },
   currentPrice: {
     type: Number,
-    required: false,
-    default: null,
+    default: "No price available",
   },
   overallRating: {
-    type: Int32,
+    type: Number,
     required: true,
   },
 });
