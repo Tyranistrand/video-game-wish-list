@@ -40,23 +40,20 @@ export const addVideoGameToWishlist = async (req, res) => {
     };
     const response = await axios.request(config);
 
-    //TODO: Add better logic dealing with null titles
+    //TODO: Add better logic dealing with undefined prices - meaning there is no deal on the current game
     let currentPrice = response.data.data[videoGameName]?.prices.currentRetail;
-    if (currentPrice === undefined) {
-      currentPrice = 0.0;
-    }
 
     //TODO - Add data to meet Game Schema's requirements
     const game = await Game.create({
-      userID: req.user.id,
       name: req.body.name,
-      storyline: req.body.summary,
+      storyline: req.body.storyline,
       overallRating: req.body.overallRating,
       currentPrice: currentPrice,
+      priceThreshold: req.body.priceThreshold,
     });
 
     res.status(200).json({
-      status: "Success",
+      status: "Success. Game added!",
       data: game,
     });
   } catch (error) {

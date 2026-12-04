@@ -1,5 +1,4 @@
-import { Decimal128, Double, Int32 } from "mongodb";
-import mongoose from "mongoose";
+import mongoose, { Schema } from "mongoose";
 
 const gamesSchema = new mongoose.Schema({
   name: {
@@ -17,10 +16,24 @@ const gamesSchema = new mongoose.Schema({
     default: new Date().toISOString(),
   },
   currentPrice: {
-    type: Number,
+    type: Schema.Types.Mixed,
     default: "No price available",
+    validate: {
+      validator: function (value) {
+        return (
+          typeof value !== String ||
+          typeof value !== Number ||
+          typeof value === NaN
+        );
+      },
+      message: "Invalid data type",
+    },
   },
   overallRating: {
+    type: Number,
+    required: true,
+  },
+  priceThreshold: {
     type: Number,
     required: true,
   },
