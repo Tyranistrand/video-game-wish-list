@@ -33,3 +33,7 @@ export const getUser = async (req, res) => {
     console.log(err);
   }
 };
+
+export const deleteUser = async (req, res) => {
+  //Delete user endpoin
+};

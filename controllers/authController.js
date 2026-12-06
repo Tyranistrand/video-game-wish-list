@@ -1,5 +1,6 @@
 import { User } from "../models/userModel.js";
 import jwt from "jsonwebtoken";
+import { sendAccountCreationEmail } from "../mailgun/emailHandler.js";
 
 export const signup = async (req, res) => {
   try {
@@ -28,6 +29,7 @@ export const signup = async (req, res) => {
       expires_in: token.expiresIn,
       data: newUser,
     });
+    await sendAccountCreationEmail(req.body.name, req.body.email);
   } catch (error) {
     console.log(error);
     res.status(400).json({
