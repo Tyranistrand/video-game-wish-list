@@ -40,26 +40,63 @@ export const addVideoGameToWishlist = async (req, res) => {
     };
     const response = await axios.request(config);
 
-    //TODO: Add better logic dealing with undefined prices - meaning there is no deal on the current game
-    let currentPrice = response.data.data[videoGameName]?.prices.currentRetail;
+    const currentPrice =
+      response.data.data[videoGameName]?.prices.currentRetail;
 
-    //TODO - Add data to meet Game Schema's requirements
     const game = await Game.create({
       name: req.body.name,
+      userID: req.user.id,
       storyline: req.body.storyline,
       overallRating: req.body.overallRating,
       currentPrice: currentPrice,
       priceThreshold: req.body.priceThreshold,
     });
 
+    await User.updateOne(
+      { _id: req.user.id },
+      {
+        $push: {
+          wishlist: {
+            game,
+          },
+        },
+      },
+    );
+
     res.status(200).json({
       status: "Success. Game added!",
       data: game,
     });
   } catch (error) {
-    res.status(500).json({
+    res.status(400).json({
       message: "Internal Server Error",
       error: error.message,
+    });
+  }
+};
+
+export const deleteVideoGame = async (req, res) => {
+  try {
+    // await User.updateOne(
+    //   { _id: req.user.id },
+    //   {
+    //     $pull: {
+    //       wishlist: {
+    //         _id: req.params.id,
+    //       },
+    //     },
+    //   },
+    // );
+
+    res.status(200).json({
+      status: "Success",
+      message: "Delete resource",
+      data: null,
+    });
+  } catch (error) {
+    res.status(404).json({
+      status: "Failure",
+      message: "Could not find game to delete",
     });
   }
 };
