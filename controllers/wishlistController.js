@@ -77,6 +77,7 @@ export const addVideoGameToWishlist = async (req, res) => {
 
 export const deleteVideoGame = async (req, res) => {
   try {
+    //TODO THIS PART
     // await User.updateOne(
     //   { _id: req.user.id },
     //   {

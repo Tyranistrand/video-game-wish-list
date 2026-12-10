@@ -35,5 +35,16 @@ export const getUser = async (req, res) => {
 };
 
 export const deleteUser = async (req, res) => {
-  //Delete user endpoin
+  try {
+    await User.findByIdAndDelete(req.user.id);
+    res.status(200).json({
+      status: "Success!",
+      data: null,
+    });
+  } catch (error) {
+    res.status(400).json({
+      status: "Failure",
+      message: "Unable to delete User",
+    });
+  }
 };
