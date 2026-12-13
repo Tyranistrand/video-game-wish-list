@@ -1,16 +1,16 @@
 import { User } from "../models/userModel.js";
 import jwt from "jsonwebtoken";
 import { sendAccountCreationEmail } from "../mailgun/emailHandler.js";
+import { AppError } from "../utils/appError.js";
 
-export const signup = async (req, res) => {
+export const signup = async (req, res, next) => {
   try {
     const userExists = await User.exists({ email: req.body.email });
 
     if (userExists) {
-      return res.status(400).json({
-        status: "error",
-        message: "An account with this email already exists",
-      });
+      return next(
+        new AppError("An account with this email already exists", 400),
+      );
     }
     const newUser = await User.create({
       name: req.body.name,
@@ -43,20 +43,14 @@ export const login = async (req, res) => {
   const { email, password } = req.body;
 
   if (!email || !password) {
-    return res.status(400).json({
-      status: "Failure",
-      message: "Please provide an email and password",
-    });
+    return new (AppError("Please provide an email and password", 400))();
   }
   const requestedUser = await User.findOne({ email: email }).select(
     "+password",
   );
 
   if (!requestedUser || !(await requestedUser.comparePassword(password))) {
-    return res.status(401).json({
-      status: "Failure",
-      message: "Email or password incorrect",
-    });
+    return new AppError("Email or password incorrect", 401);
   }
 
   const token = jwt.sign({ id: requestedUser._id }, process.env.JWT_SECRET, {

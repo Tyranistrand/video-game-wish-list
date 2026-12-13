@@ -34,7 +34,10 @@ export const getUser = async (req, res) => {
   }
 };
 
-export const deleteUser = async (req, res) => {
+const catchAsync = (fn) => {
+  //Placeholder to wrap controller functions in error handler function
+};
+export const deleteUser = catchAsync(async (req, res) => {
   try {
     await User.findByIdAndDelete(req.user.id);
     res.status(200).json({
@@ -47,4 +50,4 @@ export const deleteUser = async (req, res) => {
       message: "Unable to delete User",
     });
   }
-};
+});

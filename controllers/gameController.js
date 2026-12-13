@@ -51,6 +51,7 @@ export const getVideoGamesByName = async (req, res) => {
       data: response.data,
     });
   } catch (error) {
+    new ()
     console.log(error.message);
     res.status(400).json({
       message: "Failure",
