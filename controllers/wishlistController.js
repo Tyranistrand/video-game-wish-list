@@ -2,6 +2,7 @@ import { User } from "../models/userModel.js";
 import { Game } from "../models/gameModel.js";
 import slugify from "slugify";
 import axios from "axios";
+import { catchAsync } from "../utils/catchAsync.js";
 
 const getFormattedVideoGameName = (videoGameName) => {
   if (videoGameName.includes(":")) {
@@ -14,90 +15,67 @@ const getFormattedVideoGameName = (videoGameName) => {
   return formattedName;
 };
 
-export const getWishList = async (req, res) => {
-  //TODO: Get the signed in user's wishlist
-  try {
-    const user = await User.findById(req.user.id);
-    res.status(200).json({
-      status: "Success",
-      wishlist: user.wishlist,
-    });
-  } catch (error) {
-    res.status(404).json({
-      status: "Failure",
-      message: "Resource not found",
-    });
-  }
-};
+export const getWishList = catchAsync(async (req, res) => {
+  const user = await User.findById(req.user.id);
+  res.status(200).json({
+    status: "Success",
+    wishlist: user.wishlist,
+  });
+});
 
-export const addVideoGameToWishlist = async (req, res) => {
+export const addVideoGameToWishlist = catchAsync(async (req, res) => {
   const videoGameName = getFormattedVideoGameName(req.body.name);
-  try {
-    const config = {
-      method: "get",
-      maxBodyLength: Infinity,
-      url: `https://api.gg.deals/v1/prices/by-slug/?slugs=${videoGameName}&key=${process.env.DEALS_API_KEY}&region=us`,
-    };
-    const response = await axios.request(config);
+  const config = {
+    method: "get",
+    maxBodyLength: Infinity,
+    url: `https://api.gg.deals/v1/prices/by-slug/?slugs=${videoGameName}&key=${process.env.DEALS_API_KEY}&region=us`,
+  };
+  const response = await axios.request(config);
 
-    const currentPrice =
-      response.data.data[videoGameName]?.prices.currentRetail;
+  const currentPrice = response.data.data[videoGameName]?.prices.currentRetail;
 
-    const game = await Game.create({
-      name: req.body.name,
-      userID: req.user.id,
-      storyline: req.body.storyline,
-      overallRating: req.body.overallRating,
-      currentPrice: currentPrice,
-      priceThreshold: req.body.priceThreshold,
-    });
+  const game = await Game.create({
+    name: req.body.name,
+    userID: req.user.id,
+    storyline: req.body.storyline,
+    overallRating: req.body.overallRating,
+    currentPrice: currentPrice,
+    priceThreshold: req.body.priceThreshold,
+  });
 
-    await User.updateOne(
-      { _id: req.user.id },
-      {
-        $push: {
-          wishlist: {
-            game,
-          },
+  await User.updateOne(
+    { _id: req.user.id },
+    {
+      $push: {
+        wishlist: {
+          game,
         },
       },
-    );
+    },
+  );
 
-    res.status(200).json({
-      status: "Success. Game added!",
-      data: game,
-    });
-  } catch (error) {
-    res.status(400).json({
-      message: "Internal Server Error",
-      error: error.message,
-    });
-  }
-};
+  res.status(200).json({
+    status: "Success. Game added!",
+    data: game,
+  });
+});
 
-export const deleteVideoGame = async (req, res) => {
-  try {
-    //TODO THIS PART
-    // await User.updateOne(
-    //   { _id: req.user.id },
-    //   {
-    //     $pull: {
-    //       wishlist: {
-    //         _id: req.params.id,
-    //       },
-    //     },
-    //   },
-    // );
+export const deleteVideoGame = catchAsync(async (req, res) => {
+  //TODO THIS PART
+  // await User.updateOne(
+  //   { _id: req.user.id },
+  //   {
+  //     $pull: {
+  //       wishlist: {
+  //         _id: req.params.id,
+  //       },
+  //     },
+  //   },
+  // );
 
-    res.status(200).json({
-      status: "Success",
-      message: "Delete resource",
-      data: null,
-    });
-  } catch (error) {
-    res.status(404).json({
-      status: "Failure",
-      message: "Could not find game to delete",
-    });
-  }
-};
+  res.status(200).json({
+    status: "Success",
+    message: "Delete resource",
+    data: null,
+  });
+});

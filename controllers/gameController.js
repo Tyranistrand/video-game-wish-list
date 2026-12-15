@@ -2,6 +2,7 @@ import axios from "axios";
 import slugify from "slugify";
 import { Game } from "../models/gameModel.js";
 import { generalGameQuery } from "../utils/gameQueries.js";
+import { catchAsync } from "../utils/catchAsync.js";
 
 const tokenStorage = {
   token: null,
@@ -25,37 +26,28 @@ const capitalizeGameName = (videoGameName) => {
   return videoGameName[0].toUpperCase() + videoGameName.slice(1);
 };
 
-export const getVideoGamesByName = async (req, res) => {
+export const getVideoGamesByName = catchAsync(async (req, res) => {
   const videoGameName = capitalizeGameName(req.params.name);
-  try {
-    if (tokenStorage.token === null) {
-      tokenStorage.token = await getAuthToken();
-    }
-    const data = generalGameQuery(videoGameName);
-    const config = {
-      method: "post",
-      maxBodyLength: Infinity,
-      url: "https://api.igdb.com/v4/games",
-      headers: {
-        "Client-ID": process.env.CLIENT_ID,
-        Authorization: `Bearer ${tokenStorage.token}`,
-      },
-      data: data,
-    };
-    const response = await axios.request(config);
-    if (response.status === 401) {
-      tokenStorage.token = await getAuthToken();
-    }
-    res.status(200).json({
-      message: "success",
-      data: response.data,
-    });
-  } catch (error) {
-    new ()
-    console.log(error.message);
-    res.status(400).json({
-      message: "Failure",
-      error: error.message,
-    });
+  if (tokenStorage.token === null) {
+    tokenStorage.token = await getAuthToken();
   }
-};
+  const data = generalGameQuery(videoGameName);
+  const config = {
+    method: "post",
+    maxBodyLength: Infinity,
+    url: "https://api.igdb.com/v4/games",
+    headers: {
+      "Client-ID": process.env.CLIENT_ID,
+      Authorization: `Bearer ${tokenStorage.token}`,
+    },
+    data: data,
+  };
+  const response = await axios.request(config);
+  if (response.status === 401) {
+    tokenStorage.token = await getAuthToken();
+  }
+  res.status(200).json({
+    message: "success",
+    data: response.data,
+  });
+});

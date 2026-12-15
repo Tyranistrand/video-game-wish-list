@@ -15,6 +15,7 @@ export async function sendAccountCreationEmail(name, email) {
       to: [`${name} <${email}>`],
       subject: "Wish List Account Created",
       text: `Hello ${name}! Thank you for creating account on the Video Game Wishlist!`,
+      html: "<h1>ACCOUNT CREATED</h1>",
     });
     console.log(data.message);
   } catch (error) {

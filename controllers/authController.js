@@ -2,44 +2,35 @@ import { User } from "../models/userModel.js";
 import jwt from "jsonwebtoken";
 import { sendAccountCreationEmail } from "../mailgun/emailHandler.js";
 import { AppError } from "../utils/appError.js";
+import { catchAsync } from "../utils/catchAsync.js";
 
-export const signup = async (req, res, next) => {
-  try {
-    const userExists = await User.exists({ email: req.body.email });
+export const signup = catchAsync(async (req, res, next) => {
+  const userExists = await User.exists({ email: req.body.email });
 
-    if (userExists) {
-      return next(
-        new AppError("An account with this email already exists", 400),
-      );
-    }
-    const newUser = await User.create({
-      name: req.body.name,
-      email: req.body.email,
-      password: req.body.password,
-      confirmPassword: req.body.confirmPassword,
-    });
-
-    const token = jwt.sign({ id: newUser._id }, process.env.JWT_SECRET, {
-      expiresIn: process.env.JWT_EXPIRATION,
-    });
-
-    res.status(201).json({
-      status: "Success",
-      token: token,
-      expires_in: token.expiresIn,
-      data: newUser,
-    });
-    await sendAccountCreationEmail(req.body.name, req.body.email);
-  } catch (error) {
-    console.log(error);
-    res.status(400).json({
-      status: "Failure",
-      message: error.message,
-    });
+  if (userExists) {
+    return next(new AppError("An account with this email already exists", 400));
   }
-};
+  const newUser = await User.create({
+    name: req.body.name,
+    email: req.body.email,
+    password: req.body.password,
+    confirmPassword: req.body.confirmPassword,
+  });
 
-export const login = async (req, res) => {
+  const token = jwt.sign({ id: newUser._id }, process.env.JWT_SECRET, {
+    expiresIn: process.env.JWT_EXPIRATION,
+  });
+
+  res.status(201).json({
+    status: "Success",
+    token: token,
+    expires_in: token.expiresIn,
+    data: newUser,
+  });
+  await sendAccountCreationEmail(req.body.name, req.body.email);
+});
+
+export const login = catchAsync(async (req, res) => {
   const { email, password } = req.body;
 
   if (!email || !password) {
@@ -61,7 +52,7 @@ export const login = async (req, res) => {
     status: "Success",
     token,
   });
-};
+});
 
 export const protect = async (req, res, next) => {
   const authHeader = req.headers.authorization;
